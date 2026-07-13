@@ -27,6 +27,8 @@ public class UserHandler extends DatabaseHandler {
 
     private static final int MAX_FAILED_ATTEMPTS = 5; //CWE-307
     private static final int NO_LOG_REGISTER_ATTEMPTS = 3; // Number of failed register attempts before logging
+    private static final String ADMIN_USERNAME_ENV = "ISU_MARKETPLACE_ADMIN_USERNAME";
+    private static final String ADMIN_PASSWORD_ENV = "ISU_MARKETPLACE_ADMIN_PASSWORD";
     private int loginAttempts = 0; //CWE 307
     private int registerAttempts = 0; // Counter for failed register attempts
     
@@ -41,7 +43,8 @@ public class UserHandler extends DatabaseHandler {
     }
 
     /**
-     * Create the table if it doesn't exist. Additionally, if it didn't exist, adds admin accounts
+     * Creates the user table and optionally bootstraps one administrator from
+     * environment variables when the database is empty.
      */
     @Override
     public void createTable() {
@@ -51,11 +54,18 @@ public class UserHandler extends DatabaseHandler {
             statement.executeUpdate(
                     "create table if not exists user (id string, username string, passwordHash string, role string)");
 
-            // check if the table is empty before adding admins
             if (getUsers().isEmpty()) {
-                // Adds admins for testing and demonstrations only.
-                register("admin1", "admin", true);
-                register("admin2", "admin", true);
+                String adminUsername = System.getenv(ADMIN_USERNAME_ENV);
+                String adminPassword = System.getenv(ADMIN_PASSWORD_ENV);
+                boolean hasUsername = adminUsername != null && !adminUsername.isBlank();
+                boolean hasPassword = adminPassword != null && !adminPassword.isBlank();
+
+                if (hasUsername && hasPassword) {
+                    register(adminUsername, adminPassword, true);
+                    logger.info("Bootstrap administrator created from environment configuration");
+                } else if (hasUsername || hasPassword) {
+                    logger.warning("Administrator bootstrap skipped because both environment variables are required");
+                }
             }
             // CWE-778: Insufficient Logging
             logger.info("User table created");
