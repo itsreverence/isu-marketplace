@@ -61,8 +61,12 @@ public class UserHandler extends DatabaseHandler {
                 boolean hasPassword = adminPassword != null && !adminPassword.isBlank();
 
                 if (hasUsername && hasPassword) {
-                    register(adminUsername, adminPassword, true);
-                    logger.info("Bootstrap administrator created from environment configuration");
+                    User bootstrapAdmin = register(adminUsername, adminPassword, true);
+                    if (bootstrapAdmin != null) {
+                        logger.info("Bootstrap administrator created from environment configuration");
+                    } else {
+                        logger.warning("Administrator bootstrap failed");
+                    }
                 } else if (hasUsername || hasPassword) {
                     logger.warning("Administrator bootstrap skipped because both environment variables are required");
                 }

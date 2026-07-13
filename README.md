@@ -15,7 +15,7 @@ ISU Marketplace is a local Java command-line application for listing, discoverin
 - Registration and login-attempt controls
 - Listing creation, removal, browsing, searching, and purchasing
 - Administrator workflows for user roles, users, and listings
-- Defensive input handling, sanitized logs, query timeouts, and resource cleanup
+- Defensive input handling, identifier sanitization in authentication/account logs, query timeouts, and resource cleanup
 - Cross-platform shell and Windows launch scripts
 
 ## Security-focused implementation
@@ -26,7 +26,7 @@ The source documents the assignment's CWE analysis alongside the relevant contro
 - **SQL injection resistance:** user and listing operations use prepared statements for untrusted values.
 - **Authorization:** administrator operations perform explicit role checks.
 - **Login abuse controls:** repeated failed login attempts trigger an application-level lockout.
-- **Log injection resistance:** untrusted values are normalized before being written to logs.
+- **Log injection resistance:** the user handler normalizes identifiers used in authentication and account-management log messages.
 - **Resource management:** JDBC statements, readers, and other resources use scoped cleanup.
 - **Predictable privileges:** normal registration always creates a member account.
 - **Bootstrap safety:** the archive no longer creates fixed-password administrator accounts; an administrator is created only when both bootstrap environment variables are supplied for an empty database.
@@ -71,11 +71,11 @@ chmod +x run.sh
 run.cmd
 ```
 
-On first launch, the application creates local SQLite databases under `db/` and rotating logs under `logs/`. Those runtime files are ignored by Git.
+On first launch, the application creates local SQLite databases under `db/` and 1 MB bounded local log files under `logs/`. Those runtime files are ignored by Git.
 
 ### Optional administrator bootstrap
 
-Normal users can register without additional configuration. To exercise administrator features on a new database, provide a non-default username and password before the first launch.
+Normal users can register without additional configuration. To exercise administrator features on a new database, provide a non-default username and password before the first launch. Replace **both** `CHANGE_ME` values from the example; do not source it unchanged.
 
 On macOS/Linux:
 
